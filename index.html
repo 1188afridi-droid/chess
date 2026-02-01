@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chess Game</title>
+
+<style>
+body {
+    background: #1e1e1e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+}
+
+.game {
+    display: flex;
+    gap: 20px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, 70px);
+    grid-template-rows: repeat(8, 70px);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.square {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.white { background: #f0d9b5; }
+.black { background: #b58863; }
+
+.square:hover {
+    filter: brightness(1.1);
+}
+
+.selected {
+    outline: 4px solid #ff4d6d;
+}
+
+.piece {
+    transition: transform 0.25s ease;
+}
+
+.panel {
+    color: white;
+    min-width: 150px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+    <div class="board" id="board"></div>
+    <div class="panel">
+        <h2>♟ Chess</h2>
+        <p id="turn">Turn: White</p>
+        <p>2 Player Mode</p>
+    </div>
+</div>
+
+<script>
+const boardEl = document.getElementById("board");
+const turnText = document.getElementById("turn");
+
+let selected = null;
+let turn = "white";
+
+const pieces = {
+    r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", p:"♟",
+    R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔", P:"♙"
+};
+
+let board = [
+    "rnbqkbnr",
+    "pppppppp",
+    "........",
+    "........",
+    "........",
+    "........",
+    "PPPPPPPP",
+    "RNBQKBNR"
+];
+
+function drawBoard() {
+    boardEl.innerHTML = "";
+    board.forEach((row, r) => {
+        [...row].forEach((cell, c) => {
+            const sq = document.createElement("div");
+            sq.className = "square " + ((r + c) % 2 ? "black" : "white");
+            sq.dataset.pos = r + "," + c;
+
+            if (cell !== ".") {
+                const span = document.createElement("span");
+                span.className = "piece";
+                span.textContent = pieces[cell];
+                sq.appendChild(span);
+            }
+
+            sq.onclick = () => clickSquare(r, c, sq);
+            boardEl.appendChild(sq);
+        });
+    });
+}
+
+function clickSquare(r, c, el) {
+    if (selected) {
+        movePiece(selected.r, selected.c, r, c);
+        clearSelection();
+    } else if (board[r][c] !== "." && isTurnPiece(board[r][c])) {
+        selected = { r, c };
+        el.classList.add("selected");
+    }
+}
+
+function clearSelection() {
+    document.querySelectorAll(".selected").forEach(s => s.classList.remove("selected"));
+    selected = null;
+}
+
+function movePiece(sr, sc, tr, tc) {
+    const piece = board[sr][sc];
+    board[sr] = replace(board[sr], sc, ".");
+    board[tr] = replace(board[tr], tc, piece);
+    turn = turn === "white" ? "black" : "white";
+    turnText.textContent = "Turn: " + (turn === "white" ? "White" : "Black");
+    drawBoard();
+}
+
+function replace(str, index, char) {
+    return str.substring(0, index) + char + str.substring(index + 1);
+}
+
+function isTurnPiece(p) {
+    return turn === "white" ? p === p.toUpperCase() : p === p.toLowerCase();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
